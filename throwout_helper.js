@@ -47,9 +47,8 @@
     const troopBBCode = values => {
         const entries = Object.entries(values);
         if (!entries.length) return 'brak danych';
-        const rows = entries.filter(([, value]) => value !== 0).map(([key, value]) =>
-            `[*][unit]${bbText(key)}[/unit][|]${value === null ? '?' : value}[/*]`);
-        return rows.length ? `[table]\n${rows.join('\n')}\n[/table]` : '0';
+        return entries.filter(([, value]) => value !== 0).map(([key, value]) =>
+            `[unit]${bbText(key)}[/unit] ${value === null ? '?' : value}`).join('\n') || '0';
     };
 
     function parseMembers(doc) {

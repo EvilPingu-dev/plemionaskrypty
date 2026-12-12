@@ -35,7 +35,8 @@ The **Wyrzuceni** BBCode table contains one row per village: player, coordinates
 troops belonging to that village (including those away), farming record,
 farmed-village record, wall level, economy levels (wood/clay/iron), and description.
 The preview also shows all available building levels, including the farm building.
-The forum table uses a compact troop subtable: unit icon and count in two columns.
+The forum table uses compact unit icons and counts, one unit per line.
+Tables are not nested: the game's forum parser breaks nested `[table]` markup.
 Known zero counts are omitted; an entirely known empty army displays `0`, while
 unknown counts display `?`. Coordinates are plain text to prevent the forum from
 expanding them into long village names. Record values are bold, with their full

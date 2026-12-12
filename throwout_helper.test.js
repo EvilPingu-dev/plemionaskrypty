@@ -91,15 +91,15 @@ test('compact forum rows use unit icons without zero counts or expanded village 
         }]
     };
     const output = makeBBCode([player]);
-    assert.match(output, /\[table\]\n\[\*\]\[unit\]spear\[\/unit\]\[\|\]9\[\/\*\]\n\[\*\]\[unit\]spy\[\/unit\]\[\|\]\?\[\/\*\]\n\[\/table\]/);
+    assert.match(output, /\[unit\]spear\[\/unit\] 9\n\[unit\]spy\[\/unit\] \?/);
     assert.doesNotMatch(output, /\[unit\]sword|Pikinier|Miecznik|Wioska Elomordo|\[coord\]/);
     assert.match(output, /\[\|\]414\|485\[\|\]/);
     assert.match(output, /\[b\]11200\[\/b\]\n07\.12\.2026/);
     assert.match(output, /\[b\]12\[\/b\]\n05\.12\.2026/);
     assert.match(output, /\[\|\]0\[\|\]19\/19\/20\[\|\]Własny opis/);
-    const outerRow = output.slice(output.indexOf('[*]'), output.lastIndexOf('[/*]'))
-        .replace(/\[table\][\s\S]*?\[\/table\]/g, 'troop subtable');
+    const outerRow = output.slice(output.indexOf('[*]'), output.lastIndexOf('[/*]'));
     assert.equal(outerRow.split('[|]').length, 8);
+    assert.doesNotMatch(outerRow.slice('[*]'.length), /\[\/?table\]|\[\*\]/);
 
     player.villages[0].units = { spear: 0, sword: 0 };
     assert.match(makeBBCode([player]), /\[\|\]414\|485\[\|\]0\[\|\]/);
