@@ -42,6 +42,15 @@
     };
     const recordText = record => record
         ? `${record.value} (${record.date || 'data nieznana'})` : 'brak danych';
+    const recordBBCode = record => record
+        ? `[b]${record.value}[/b]\n${bbText(record.date || 'data nieznana')}` : 'brak danych';
+    const troopBBCode = values => {
+        const entries = Object.entries(values);
+        if (!entries.length) return 'brak danych';
+        const rows = entries.filter(([, value]) => value !== 0).map(([key, value]) =>
+            `[*][unit]${bbText(key)}[/unit][|]${value === null ? '?' : value}[/*]`);
+        return rows.length ? `[table]\n${rows.join('\n')}\n[/table]` : '0';
+    };
 
     function parseMembers(doc) {
         const result = new Map();
@@ -124,19 +133,19 @@
     function makeBBCode(players) {
         const lines = [
             '[b]Wyrzuceni[/b]',
-            'Farma i farmione wioski: rekordy dzienne (daty w komórkach), nie suma z dzisiaj.',
-            'Eko: tartak / cegielnia / huta. Brak danych nie oznacza zera.',
+            'Farma i farmione wioski: rekordy dzienne; data pod wynikiem.',
+            'Eko: tartak/cegielnia/huta. Wojska: pominięto zera; ? = brak danych.',
             '[table]',
-            '[**]Gracz[||]Wioska[||]Wojska[||]Farma[||]Farmione wioski[||]Mur[||]Eko[||]Dodatkowy opis[/**]'
+            '[**]Gracz[||]Koordy[||]Wojska[||]Farma[||]Farmione\nwioski[||]Mur[||]Eko[||]Opis[/**]'
         ];
         for (const player of players) {
             const villages = player.villages.length ? player.villages : [null];
             for (const village of villages) {
                 const cells = [
                     `[player]${bbText(player.name)}[/player]`,
-                    village ? `[coord]${village.coords}[/coord]` : 'brak danych',
-                    bbText(village ? troopText(village.units) : 'brak danych'),
-                    bbText(recordText(player.loot)), bbText(recordText(player.farmed)),
+                    village ? village.coords : 'brak danych',
+                    village ? troopBBCode(village.units) : 'brak danych',
+                    recordBBCode(player.loot), recordBBCode(player.farmed),
                     display(village?.buildings.wall),
                     ['wood', 'stone', 'iron'].map(key => display(village?.buildings[key])).join('/'),
                     bbText(player.description)

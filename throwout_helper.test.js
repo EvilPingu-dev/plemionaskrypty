@@ -78,3 +78,31 @@ test('forum description contains manual text only, never collection errors', () 
     player.description = '';
     assert.match(makeBBCode([player]), /\[\|\]\[\/\*\]/);
 });
+
+test('compact forum rows use unit icons without zero counts or expanded village names', () => {
+    const player = {
+        name: 'Elomordo123', description: 'Własny opis', warnings: [],
+        loot: { value: 11200, date: '07.12.2026' },
+        farmed: { value: 12, date: '05.12.2026' },
+        villages: [{
+            name: 'Wioska Elomordo123 (414|485) K44', coords: '414|485',
+            units: { spear: 9, sword: 0, axe: 0, spy: null, light: 0 },
+            buildings: { wall: 0, wood: 19, stone: 19, iron: 20 }
+        }]
+    };
+    const output = makeBBCode([player]);
+    assert.match(output, /\[table\]\n\[\*\]\[unit\]spear\[\/unit\]\[\|\]9\[\/\*\]\n\[\*\]\[unit\]spy\[\/unit\]\[\|\]\?\[\/\*\]\n\[\/table\]/);
+    assert.doesNotMatch(output, /\[unit\]sword|Pikinier|Miecznik|Wioska Elomordo|\[coord\]/);
+    assert.match(output, /\[\|\]414\|485\[\|\]/);
+    assert.match(output, /\[b\]11200\[\/b\]\n07\.12\.2026/);
+    assert.match(output, /\[b\]12\[\/b\]\n05\.12\.2026/);
+    assert.match(output, /\[\|\]0\[\|\]19\/19\/20\[\|\]Własny opis/);
+    const outerRow = output.slice(output.indexOf('[*]'), output.lastIndexOf('[/*]'))
+        .replace(/\[table\][\s\S]*?\[\/table\]/g, 'troop subtable');
+    assert.equal(outerRow.split('[|]').length, 8);
+
+    player.villages[0].units = { spear: 0, sword: 0 };
+    assert.match(makeBBCode([player]), /\[\|\]414\|485\[\|\]0\[\|\]/);
+    player.villages[0].units = {};
+    assert.match(makeBBCode([player]), /\[\|\]414\|485\[\|\]brak danych\[\|\]/);
+});
