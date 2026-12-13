@@ -166,7 +166,10 @@ async scan(){
   }
  }
 
- this.results = [...players.values()];
+ this.results = [...players.values()].map(p=>({
+  ...p,
+  efficiency: p.villages > 0 && p.resources !== null ? p.resources / p.villages : null
+ }));
 
  this.buildUI();
 },
@@ -224,6 +227,7 @@ buildUI(){
    <td>${p.villagesDate ?? "—"}</td>
    <td>${p.resources ?? "—"}</td>
    <td>${p.resourcesDate ?? "—"}</td>
+   <td>${p.efficiency?.toFixed(2) ?? "—"}</td>
   </tr>`;
  }).join("");
 
@@ -260,12 +264,13 @@ buildUI(){
      <button data-s="ally">Ally</button>
      <button data-s="villages">Villages</button>
      <button data-s="resources">Resources</button>
+     <button data-s="efficiency">Efficiency</button>
     </div>
 
-    <div style="font-size:12px;margin-bottom:6px">Daily records may have different dates. — means not found in the first 5,000 entries.</div>
+    <div style="font-size:12px;margin-bottom:6px">Efficiency = resources / villages (approximate: daily records may have different dates). — means unavailable or not found in the first 5,000 entries.</div>
     <table style="width:100%;border-collapse:collapse">
      <tr style="background:#eee">
-      <th>#</th><th>Village rank</th><th>Player</th><th>Ally</th><th>Villages</th><th>Village date</th><th>Resources</th><th>Resource date</th>
+      <th>#</th><th>Village rank</th><th>Player</th><th>Ally</th><th>Villages</th><th>Village date</th><th>Resources</th><th>Resource date</th><th>Efficiency</th>
      </tr>
      ${rows}
     </table>
@@ -295,7 +300,7 @@ buildUI(){
 
  // ✅ BBCode
  let txt="[table]\n";
- txt+="[**]LP[||]Village rank[||]Player[||]Ally[||]Villages[||]Village date[||]Resources[||]Resource date[/**]\n";
+ txt+="[**]LP[||]Village rank[||]Player[||]Ally[||]Villages[||]Village date[||]Resources[||]Resource date[||]Efficiency (approx.)[/**]\n";
 
  data.forEach((p,i)=>{
   const color = getColor(p.ally);
@@ -303,12 +308,13 @@ buildUI(){
   const cells = [
    `[b]${i+1}[/b]`, p.rank ?? "—", `[player]${p.player}[/player]`,
    `[ally]${p.ally}[/ally]`, `[b]${p.villages ?? "—"}[/b]`,
-   p.villagesDate ?? "—", `[b]${p.resources ?? "—"}[/b]`, p.resourcesDate ?? "—"
+   p.villagesDate ?? "—", `[b]${p.resources ?? "—"}[/b]`, p.resourcesDate ?? "—",
+   p.efficiency?.toFixed(2) ?? "—"
   ];
   txt+=`[*]${cells.map(colored).join("[|]")}\n`;
  });
 
- txt+="[/table]";
+ txt+="[/table]\nEfficiency = resources / villages; daily records may have different dates.";
 
  document.getElementById(NS+"_copy").onclick = ()=>{
   navigator.clipboard.writeText(txt);
